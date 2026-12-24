@@ -1,0 +1,62 @@
+// bootstrap/src/frontend/lexer.rs
+
+use super::token::Token;
+
+pub struct Lexer<'a> {
+    input: &'a str,
+    position: usize,      // Current byte position
+    read_position: usize, // Next byte position
+    pub ch: Option<char>, // The current character under inspection
+
+    // The GPS Coordinates for Piyush's AST
+    pub line: usize,
+    pub col: usize,
+}
+
+impl<'a> Lexer<'a> {
+    pub fn new(input: &'a str) -> Self {
+        let mut lexer = Lexer {
+            input,
+            position: 0,
+            read_position: 0,
+            ch: None,
+            line: 1, // We always start on line 1
+            col: 0,  // Will become 1 immediately after the first read_char()
+        };
+        lexer.read_char();
+        lexer
+    }
+
+    // This moves the conveyor belt forward and tracks our GPS coordinates!
+    pub fn read_char(&mut self) {
+        // If the character we just finished looking at was a newline, 
+        // we must move down a line and reset our column tracker.
+        if let Some('\n') = self.ch {
+            self.line += 1;
+            self.col = 0; 
+        }
+
+        // Grab the next character
+        if self.read_position >= self.input.len() {
+            self.ch = None; // EOF
+        } else {
+            // Note: nth() is slightly slow for huge files, but perfect for our bootstrap!
+            self.ch = self.input.chars().nth(self.read_position);
+        }
+
+        self.position = self.read_position;
+        self.read_position += 1;
+        self.col += 1; // Move the column forward
+    }
+
+    // Skips empty spaces but keeps tracking lines!
+    pub fn skip_whitespace(&mut self) {
+        while let Some(c) = self.ch {
+            if c.is_whitespace() {
+                self.read_char();
+            } else {
+                break;
+            }
+        }
+    }
+}

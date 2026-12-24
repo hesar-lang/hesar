@@ -1,3 +1,5 @@
+pub mod frontend;
+
 fn main() {
-    println!("Hello, world!");
+    println!("Hesar Compiler Bootstrap starting...");
 }
