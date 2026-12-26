@@ -2,7 +2,7 @@
 
 use super::Parser;
 use crate::frontend::lexer::token::Token;
-use crate::ast::*;
+use crate::ast::ast::*;
 
 #[derive(PartialEq, PartialOrd, Debug, Clone, Copy)]
 pub enum Precedence {
@@ -51,6 +51,14 @@ impl<'a> Parser<'a> {
                 self.next_token();
                 let expr = Box::new(self.parse_expression(Precedence::Prefix)?);
                 Some(Spanned { node: Expression::Unary { op: UnaryOp::Neg, expr }, span })
+            }
+            Token::LParen => {
+                self.next_token();
+                let expr = self.parse_expression(Precedence::Lowest)?;
+                if !self.expect_peek(Token::RParen) {
+                    return None;
+                }
+                Some(expr)
             }
             _ => {
                 self.errors.push(format!("No prefix parse function for {:?}", self.current_token));

@@ -2,7 +2,7 @@
 
 use super::Parser;
 use crate::frontend::lexer::token::Token;
-use crate::ast::*;
+use crate::ast::ast::*;
 use super::expressions::Precedence; 
 
 impl<'a> Parser<'a> {

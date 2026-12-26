@@ -1,78 +1,72 @@
 mod ast;
+mod cli;
 mod codegen;
+mod frontend;
 
-use ast::ast::*;
+use cli::*;
+use std::fs;
+use std::process::{self, Command as ProcCommand};
+use std::time;
+
 use codegen::compile_to_obj;
+use frontend::lexer::Lexer;
+use frontend::parser::Parser;
 
 fn main() {
-    println!("Hesar Compiler Bootstrap starting...");
-
-    let program = Program {
-        functions: vec![Spanned {
-            node: Function {
-                name: "main".to_string(),
-                params: vec![],
-                return_type: Some(Spanned {
-                    node: "i32".to_string(),
-                    span: Span { line: 1, col: 20 },
-                }),
-                body: BlockStatement {
-                    statements: vec![
-                        // let x := 40;
-                        Spanned {
-                            node: Statement::Let {
-                                name: "x".to_string(),
-                                is_mut: false,
-                                ty: None,
-                                value: Spanned {
-                                    node: Expression::Integer(40),
-                                    span: Span { line: 2, col: 14 },
-                                },
-                            },
-                            span: Span { line: 2, col: 5 },
-                        },
-                        // let y := 2;
-                        Spanned {
-                            node: Statement::Let {
-                                name: "y".to_string(),
-                                is_mut: false,
-                                ty: None,
-                                value: Spanned {
-                                    node: Expression::Integer(2),
-                                    span: Span { line: 3, col: 14 },
-                                },
-                            },
-                            span: Span { line: 3, col: 5 },
-                        },
-                        // return x + y;
-                        Spanned {
-                            node: Statement::Return {
-                                value: Some(Spanned {
-                                    node: Expression::Infix {
-                                        left: Box::new(Spanned {
-                                            node: Expression::Identifier("x".to_string()),
-                                            span: Span { line: 4, col: 12 },
-                                        }),
-                                        op: BinOp::Add,
-                                        right: Box::new(Spanned {
-                                            node: Expression::Identifier("y".to_string()),
-                                            span: Span { line: 4, col: 16 },
-                                        }),
-                                    },
-                                    span: Span { line: 4, col: 12 },
-                                }),
-                            },
-                            span: Span { line: 4, col: 5 },
-                        },
-                    ],
-                },
-            },
-            span: Span { line: 1, col: 1 },
-        }],
+    let start = time::Instant::now();
+    let cmd = match cli::parse_args() {
+        Ok(c) => c,
+        Err(err) => {
+            eprintln!("error: {err}\n");
+            cli::print_help();
+            process::exit(1);
+        }
     };
 
-    let obj = compile_to_obj(&program).expect("codegen failed");
-    codegen::linker::write_and_link(&obj, "out.o", "out").expect("link failed");
-    println!("Built ./out successfully!");
+    match cmd {
+        Command::Help => cli::print_help(),
+        Command::Version => cli::print_version(),
+        Command::Build {
+            input,
+            output,
+            emit_obj,
+        } => {
+            compile(&input, &output, emit_obj);
+        }
+        Command::Run { input } => {
+            // Same compile+link into a temp binary path, then:
+            // let status = ProcCommand::new(&bin_path).status().unwrap();
+            // process::exit(status.code().unwrap_or(1));
+            let _ = input;
+        }
+    }
+    let compile_time = start.elapsed();
+    println!("Compiled in {:?}", compile_time);
 }
 
+fn compile(input: &str, output: &str, emit_obj: bool) {
+            let src = fs::read_to_string(&input).unwrap_or_else(|e| {
+                eprintln!("failed to read '{input}': {e}");
+                process::exit(1);
+            });
+
+            let lexer = Lexer::new(&src);
+            let mut parser = Parser::new(lexer);
+
+            let program = parser.parse_program();
+
+            if !parser.errors.is_empty() {
+                eprintln!("Error: ");
+                for err in &parser.errors {
+                    println!("  -> {}", err);
+                }
+            } else {
+                let obj = compile_to_obj(&program).expect("codegen failed");
+                if emit_obj {
+                    codegen::linker::write_and_link(&obj, &format!("{:?}.o", output), &output).expect("link failed");
+                } else {
+                    codegen::linker::write_and_link(&obj, "out.o", "out").expect("link failed");
+                }
+                println!("Built ./out successfully!");
+            }
+}
