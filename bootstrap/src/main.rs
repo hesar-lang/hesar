@@ -38,7 +38,7 @@ fn main() {
                                 is_mut: false,
                                 ty: None,
                                 value: Spanned {
-                                    node: Expression::Integer(15),
+                                    node: Expression::Integer(2),
                                     span: Span { line: 3, col: 14 },
                                 },
                             },
