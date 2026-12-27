@@ -27,12 +27,15 @@ pub fn compile(program: &Program) -> Result<Vec<u8>, CodegenError> {
             span: Span { line: 0, col: 0 },
         })?;
 
-    let obj_builder =
-        ObjectBuilder::new(isa, "hesar_bootstrap", cranelift_module::default_libcall_names())
-            .map_err(|e| CodegenError {
-                msg: format!("ObjectBuilder failed: {e}"),
-                span: Span { line: 0, col: 0 },
-            })?;
+    let obj_builder = ObjectBuilder::new(
+        isa,
+        "hesar_bootstrap",
+        cranelift_module::default_libcall_names(),
+    )
+    .map_err(|e| CodegenError {
+        msg: format!("ObjectBuilder failed: {e}"),
+        span: Span { line: 0, col: 0 },
+    })?;
 
     let mut module = ObjectModule::new(obj_builder);
     let mut ctx = module.make_context();
@@ -62,6 +65,8 @@ pub fn compile(program: &Program) -> Result<Vec<u8>, CodegenError> {
             func.span,
             &mut ctx.func,
             &mut builder_ctx,
+            &mut module,
+            &declared,
             target_config,
         )?;
 

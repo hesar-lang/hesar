@@ -5,6 +5,7 @@ mod frontend;
 
 use cli::*;
 use std::fs;
+#[allow(unused)]
 use std::process::{self, Command as ProcCommand};
 use std::time;
 
