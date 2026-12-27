@@ -38,7 +38,10 @@ impl<'a> Parser<'a> {
             is_mut = true;
         }
 
-        if !matches!(self.peek_token, Token::Ident(_)) { return None; }
+        if !matches!(self.peek_token, Token::Ident(_)) { 
+            self.errors.push("Expected a variable name after 'let'".to_string());
+            return None; 
+        }
         self.next_token(); 
         let name = match &self.current_token {
             Token::Ident(n) => n.clone(),
@@ -48,7 +51,10 @@ impl<'a> Parser<'a> {
         let mut ty = None;
         if self.peek_token == Token::Colon {
             self.next_token(); 
-            if !matches!(self.peek_token, Token::Ident(_)) { return None; }
+            if !matches!(self.peek_token, Token::Ident(_)) { 
+                self.errors.push("Expected type after ':'".to_string());
+                return None; 
+            }
             self.next_token(); 
             let ty_span = self.current_span();
             let ty_name = match &self.current_token {
@@ -60,6 +66,7 @@ impl<'a> Parser<'a> {
         } else if self.peek_token == Token::AssignDecl {
             self.next_token(); 
         } else {
+            self.errors.push("Expected ':' or ':=' in let statement".to_string());
             return None;
         }
 
@@ -100,7 +107,11 @@ impl<'a> Parser<'a> {
         }
 
         Some(Spanned {
-            node: Statement::If { condition, consequence, alternative },
+            node: Statement::If { 
+                condition: Spanned { node: condition.node, span: condition.span }, 
+                consequence, 
+                alternative 
+            },
             span,
         })
     }
@@ -115,7 +126,10 @@ impl<'a> Parser<'a> {
         let body = self.parse_block_statement();
 
         Some(Spanned {
-            node: Statement::While { condition, body },
+            node: Statement::While { 
+                condition: Spanned { node: condition.node, span: condition.span }, 
+                body 
+            },
             span,
         })
     }
@@ -136,6 +150,22 @@ impl<'a> Parser<'a> {
     pub(super) fn parse_expression_statement(&mut self) -> Option<Spanned<Statement>> {
         let span = self.current_span();
         let expr = self.parse_expression(Precedence::Lowest)?;
+        
+        // --- Intercept Assignment (e.g., x = 5) ---
+        if self.peek_token == Token::Assign {
+            self.next_token(); // move to '='
+            self.next_token(); // move to the value
+            let value = self.parse_expression(Precedence::Lowest)?;
+            
+            if self.peek_token == Token::Semicolon {
+                self.next_token();
+            }
+            return Some(Spanned { 
+                node: Statement::Assign { target: expr, value }, 
+                span 
+            });
+        }
+
         if self.peek_token == Token::Semicolon {
             self.next_token();
         }
