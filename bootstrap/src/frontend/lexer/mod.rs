@@ -56,6 +56,14 @@ impl<'a> Lexer<'a> {
         while let Some(c) = self.ch {
             if c.is_whitespace() {
                 self.read_char();
+            } else if c == '/' && self.peek_char() == Some('/') {
+                // It is a comment! We must skip the entire line.
+                while let Some(cc) = self.ch {
+                    if cc == '\n' {
+                        break; // Stop skipping when we hit the next line
+                    }
+                    self.read_char();
+                }
             } else {
                 break;
             }
