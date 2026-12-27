@@ -98,6 +98,10 @@ impl<'a> Lexer<'a> {
                 }
             }
             Some('~') => Token::Tilde,
+            
+            // --- THE NEW STRING PARSER ---
+            Some('"') => self.read_string(),
+            
             Some(';') => Token::Semicolon,
             Some(',') => Token::Comma,
             Some('(') => Token::LParen,
@@ -161,5 +165,20 @@ impl<'a> Lexer<'a> {
         }
         let num_str = &self.input[start..self.position];
         Token::Int(num_str.parse::<i64>().unwrap_or(0)) 
+    }
+
+    // --- NEW: Read Strings cleanly ---
+    fn read_string(&mut self) -> Token {
+        let start = self.position + 1; // Skip the opening quote
+        loop {
+            self.read_char();
+            if self.ch == Some('"') || self.ch.is_none() {
+                break;
+            }
+        }
+        let s = &self.input[start..self.position];
+        Token::StringLit(s.to_string())
+        // Note: The closing quote is consumed automatically by the 
+        // self.read_char() at the very end of the next_token() function!
     }
 }
