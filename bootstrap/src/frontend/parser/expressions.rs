@@ -7,11 +7,19 @@ use crate::ast::ast::*;
 #[derive(PartialEq, PartialOrd, Debug, Clone, Copy)]
 pub enum Precedence {
     Lowest = 1,
-    Equals = 2,      
-    LessGreater = 3, 
-    Sum = 4,         
-    Product = 5,     
-    Prefix = 6,      
+    Or = 2,          // ||
+    And = 3,         // &&
+    Equals = 4,      // ==, !=
+    LessGreater = 5, // <, >, <=, >=
+    BitOr = 6,       // |
+    BitXor = 7,      // ^
+    BitAnd = 8,      // &
+    Shift = 9,       // <<, >>
+    Sum = 10,        // +, -
+    Product = 11,    // *, /, %
+    Prefix = 12,     // -X, !X, ~X
+    Call = 13,       // my_func(x)
+    Index = 14,      // array[x] or obj.field
 }
 
 impl<'a> Parser<'a> {
@@ -25,10 +33,18 @@ impl<'a> Parser<'a> {
 
     fn token_precedence(&self, token: &Token) -> Precedence {
         match token {
+            Token::OrOr => Precedence::Or,
+            Token::AndAnd => Precedence::And,
             Token::EqEq | Token::NotEq => Precedence::Equals,
             Token::Less | Token::Greater | Token::LessEq | Token::GreaterEq => Precedence::LessGreater,
+            Token::Pipe => Precedence::BitOr,
+            Token::Caret => Precedence::BitXor,
+            Token::Ampersand => Precedence::BitAnd,
+            Token::Shl | Token::Shr => Precedence::Shift,
             Token::Plus | Token::Minus => Precedence::Sum,
-            Token::Star | Token::Slash => Precedence::Product,
+            Token::Star | Token::Slash | Token::Mod => Precedence::Product,
+            Token::LParen => Precedence::Call,
+            Token::Dot => Precedence::Index,
             _ => Precedence::Lowest,
         }
     }
@@ -47,18 +63,19 @@ impl<'a> Parser<'a> {
         match &self.current_token {
             Token::Ident(name) => Some(Spanned { node: Expression::Identifier(name.clone()), span }),
             Token::Int(val) => Some(Spanned { node: Expression::Integer(*val as u64), span }),
-            Token::Minus => {
+            Token::True => Some(Spanned { node: Expression::Boolean(true), span }),
+            Token::False => Some(Spanned { node: Expression::Boolean(false), span }),
+            
+            Token::Minus | Token::Bang | Token::Tilde => {
+                let op = match self.current_token {
+                    Token::Minus => UnaryOp::Neg,
+                    Token::Bang => UnaryOp::Not,
+                    Token::Tilde => UnaryOp::BitNot,
+                    _ => unreachable!(),
+                };
                 self.next_token();
                 let expr = Box::new(self.parse_expression(Precedence::Prefix)?);
-                Some(Spanned { node: Expression::Unary { op: UnaryOp::Neg, expr }, span })
-            }
-            Token::LParen => {
-                self.next_token();
-                let expr = self.parse_expression(Precedence::Lowest)?;
-                if !self.expect_peek(Token::RParen) {
-                    return None;
-                }
-                Some(expr)
+                Some(Spanned { node: Expression::Unary { op, expr }, span })
             }
             _ => {
                 self.errors.push(format!("No prefix parse function for {:?}", self.current_token));
@@ -71,7 +88,13 @@ impl<'a> Parser<'a> {
         let span = self.current_span();
         let op = match self.current_token {
             Token::Plus => BinOp::Add, Token::Minus => BinOp::Sub,
-            Token::Star => BinOp::Mul, Token::Slash => BinOp::Div,
+            Token::Star => BinOp::Mul, Token::Slash => BinOp::Div, Token::Mod => BinOp::Mod,
+            Token::EqEq => BinOp::Eq, Token::NotEq => BinOp::NotEq,
+            Token::Less => BinOp::Less, Token::LessEq => BinOp::LessEq,
+            Token::Greater => BinOp::Greater, Token::GreaterEq => BinOp::GreaterEq,
+            Token::AndAnd => BinOp::And, Token::OrOr => BinOp::Or,
+            Token::Ampersand => BinOp::BitAnd, Token::Pipe => BinOp::BitOr, Token::Caret => BinOp::BitXor,
+            Token::Shl => BinOp::Shl, Token::Shr => BinOp::Shr,
             _ => return None, 
         };
 

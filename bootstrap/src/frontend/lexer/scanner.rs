@@ -81,6 +81,23 @@ impl<'a> Lexer<'a> {
                     Token::Dot
                 }
             }
+            Some('&') => {
+                if self.peek_char() == Some('&') {
+                    self.read_char();
+                    Token::AndAnd // &&
+                } else {
+                    Token::Ampersand // &
+                }
+            }
+            Some('|') => {
+                if self.peek_char() == Some('|') {
+                    self.read_char();
+                    Token::OrOr // ||
+                } else {
+                    Token::Pipe // |
+                }
+            }
+            Some('~') => Token::Tilde,
             Some(';') => Token::Semicolon,
             Some(',') => Token::Comma,
             Some('(') => Token::LParen,
@@ -93,8 +110,6 @@ impl<'a> Lexer<'a> {
             Some('*') => Token::Star,
             Some('/') => Token::Slash,
             Some('%') => Token::Mod,
-            Some('&') => Token::Ampersand,
-            Some('|') => Token::Pipe,
             Some('^') => Token::Caret,
             Some(c) if c.is_alphabetic() || c == '_' => {
                 return self.read_identifier_or_keyword();

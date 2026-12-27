@@ -20,11 +20,14 @@ pub enum Token {
 
     // Math & Bitwise
     Plus, Minus, Star, Slash, Mod,
-    Ampersand, Pipe, Caret, Shl, Shr, 
+    Ampersand, Pipe, Caret, Shl, Shr,
+    Tilde,
 
     // Logic & Comparison
     EqEq, NotEq, Less, LessEq, Greater, GreaterEq, 
-    Assign,       
+    Assign,
+    AndAnd,
+    OrOr,
 
     // Brackets & Delimiters
     LParen, RParen,     

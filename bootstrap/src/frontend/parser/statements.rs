@@ -22,6 +22,9 @@ impl<'a> Parser<'a> {
         match self.current_token {
             Token::Let => self.parse_let_statement(),
             Token::Return => self.parse_return_statement(),
+            Token::If => self.parse_if_statement(),
+            Token::While => self.parse_while_statement(),
+            Token::Defer => self.parse_defer_statement(),
             _ => self.parse_expression_statement(),
         }
     }
@@ -78,6 +81,56 @@ impl<'a> Parser<'a> {
         let value = Some(self.parse_expression(Precedence::Lowest)?);
         if !self.expect_peek(Token::Semicolon) { return None; }
         Some(Spanned { node: Statement::Return { value }, span })
+    }
+
+    fn parse_if_statement(&mut self) -> Option<Spanned<Statement>> {
+        let span = self.current_span();
+        self.next_token(); // Move past 'if'
+
+        let condition = self.parse_expression(Precedence::Lowest)?;
+
+        if !self.expect_peek(Token::LBrace) { return None; }
+        let consequence = self.parse_block_statement();
+
+        let mut alternative = None;
+        if self.peek_token == Token::Else {
+            self.next_token(); // Move to 'else'
+            if !self.expect_peek(Token::LBrace) { return None; }
+            alternative = Some(self.parse_block_statement());
+        }
+
+        Some(Spanned {
+            node: Statement::If { condition, consequence, alternative },
+            span,
+        })
+    }
+
+    fn parse_while_statement(&mut self) -> Option<Spanned<Statement>> {
+        let span = self.current_span();
+        self.next_token(); // Move past 'while'
+
+        let condition = self.parse_expression(Precedence::Lowest)?;
+
+        if !self.expect_peek(Token::LBrace) { return None; }
+        let body = self.parse_block_statement();
+
+        Some(Spanned {
+            node: Statement::While { condition, body },
+            span,
+        })
+    }
+
+    fn parse_defer_statement(&mut self) -> Option<Spanned<Statement>> {
+        let span = self.current_span();
+        self.next_token(); // Move past 'defer'
+
+        if !self.expect_peek(Token::LBrace) { return None; }
+        let block = self.parse_block_statement();
+
+        Some(Spanned {
+            node: Statement::Defer(block),
+            span,
+        })
     }
 
     pub(super) fn parse_expression_statement(&mut self) -> Option<Spanned<Statement>> {

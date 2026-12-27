@@ -1,3 +1,5 @@
+// src/ast.rs
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Span {
     pub line: usize,
@@ -21,7 +23,7 @@ pub struct Program {
 pub struct Function {
     pub name: String,
     pub params: Vec<Spanned<Param>>,
-    pub return_type: Option<Spanned<String>>, // None => defaults to `-> None`
+    pub return_type: Option<Spanned<String>>,
     pub body: BlockStatement,
 }
 
@@ -31,32 +33,59 @@ pub struct Param {
     pub ty: Spanned<String>,
 }
 
-// 3. The Block (The code inside { ... })
+// 3. The Block
 #[derive(Debug, Clone, PartialEq)]
 pub struct BlockStatement {
     pub statements: Vec<Spanned<Statement>>,
 }
 
-// 4. Statements (Actions like Let or Return)
+// 4. Statements
 #[derive(Debug, Clone, PartialEq)]
 pub enum Statement {
     Let {
         name: String,
         is_mut: bool,
-        ty: Option<Spanned<String>>, // None when inferred via `:=`
+        ty: Option<Spanned<String>>,
+        value: Spanned<Expression>,
+    },
+    Assign {
+        target: Spanned<Expression>,
         value: Spanned<Expression>,
     },
     Return {
-        value: Option<Spanned<Expression>>, // None for bare `return;`
+        value: Option<Spanned<Expression>>,
     },
+    If {
+        condition: Spanned<Expression>,
+        consequence: BlockStatement,
+        alternative: Option<BlockStatement>,
+    },
+    While {
+        condition: Spanned<Expression>,
+        body: BlockStatement,
+    },
+    Break,
+    Continue,
+    Defer(BlockStatement),
     Expression(Spanned<Expression>),
 }
 
 // 5. Expressions (The Leaves & Operations)
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expression {
-    Identifier(String), // 'x', 'y'
-    Integer(u64),       // 40, 2, 0xFF
+    Identifier(String),
+    Integer(u64),
+    Boolean(bool),
+    StringLit(String),
+
+    MemberAccess {
+        object: Box<Spanned<Expression>>,
+        member: String,
+    },
+    Call {
+        function: Box<Spanned<Expression>>, // e.g., Identifier("add") or MemberAccess(io, "print")
+        arguments: Vec<Spanned<Expression>>,
+    },
     Unary {
         op: UnaryOp,
         expr: Box<Spanned<Expression>>,
@@ -70,13 +99,22 @@ pub enum Expression {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UnaryOp {
-    Neg, // -x
+    Neg,    // -x
+    Not,    // !x (Logical Not)
+    BitNot, // ~x (Bitwise Not)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BinOp {
-    Add, // +
-    Sub, // -
-    Mul, // *
-    Div, // /
+    // Arithmetic
+    Add, Sub, Mul, Div, Mod,
+
+    // Comparisons
+    Eq, NotEq, Less, LessEq, Greater, GreaterEq,
+
+    // Logical (short-circuit bool)
+    And, Or,
+
+    // Bitwise
+    BitAnd, BitOr, BitXor, Shl, Shr,
 }

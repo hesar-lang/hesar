@@ -1,3 +1,5 @@
+// bootstrap/src/codegen/cranelift/translator.rs
+
 use std::collections::HashMap;
 
 use cranelift_codegen::ir::{Function as ClFunction, InstBuilder, Type, Value, types};
@@ -105,6 +107,9 @@ fn translate_stmt(
             let _ = translate_expr(builder, expr, vars, ty)?;
             Ok(false)
         }
+        
+        // --- THE BANDAGE ---
+        _ => todo!("Piyush, wake up! Implement the v2 AST Statements (Assign, If, While, Defer)"),
     }
 }
 
@@ -120,6 +125,9 @@ fn infer_expr_type(expr: &Spanned<Expression>, vars: &VarScope) -> Result<Type, 
             }),
         Expression::Unary { expr: inner, .. } => infer_expr_type(inner, vars),
         Expression::Infix { left, .. } => infer_expr_type(left, vars),
+        
+        // --- THE BANDAGE ---
+        _ => todo!("Pending v2 AST Expression type inference (Boolean, Call, etc.)"),
     }
 }
 
@@ -148,6 +156,7 @@ fn translate_expr(
             let val = translate_expr(builder, inner, vars, target_ty)?;
             match op {
                 UnaryOp::Neg => Ok(builder.ins().ineg(val)),
+                _ => todo!("Pending v2 UnaryOp translations (Not, BitNot)"),
             }
         }
         Expression::Infix { left, op, right } => {
@@ -158,8 +167,12 @@ fn translate_expr(
                 BinOp::Sub => builder.ins().isub(lhs, rhs),
                 BinOp::Mul => builder.ins().imul(lhs, rhs),
                 BinOp::Div => builder.ins().sdiv(lhs, rhs),
+                _ => todo!("Pending v2 BinOp translations (Eq, And, Or, etc.)"),
             };
             Ok(res)
         }
+        
+        // --- THE BANDAGE ---
+        _ => todo!("Pending v2 AST Expression translations (Boolean, Call, MemberAccess, etc.)"),
     }
 }
