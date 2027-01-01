@@ -49,7 +49,7 @@ fn render_node(label: &str, node: &TreeNode, depth: usize, open_by_default: bool
     }
 
     let open_attr = if open_by_default { " open" } else { "" };
-    out.push_str(&format!("<details class=\"tree-box\"{open_attr}><summary>{label_html}</summary>"));
+    out.push_str(&format!("<details class=\"tree-group\"{open_attr}><summary>{label_html}</summary>"));
     out.push_str("<div class=\"tree-children\">");
     for (child_name, child) in &node.children {
         render_node(child_name, child, depth, false, out);

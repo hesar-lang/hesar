@@ -5,6 +5,7 @@ pub mod html;
 pub mod markdown;
 pub mod pages;
 pub mod serve;
+pub mod syntax;
 pub mod tree;
 
 use crate::doc_ir::DocIr;

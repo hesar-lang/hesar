@@ -10,7 +10,7 @@ pub fn run_serve(dir: &Path, port: u16) -> Result<(), String> {
     let listener = TcpListener::bind(&addr)
         .map_err(|e| format!("failed to bind {addr}: {e}"))?;
 
-    println!("Serving Hesar docs at http://\{addr\}/ (Ctrl+C to stop)");
+    println!("Serving Hesar docs at http://{addr}/ (Ctrl+C to stop)");
     for stream in listener.incoming().flatten() {
         let root_clone = root.clone();
         std::thread::spawn(move || handle_client(stream, &root_clone));

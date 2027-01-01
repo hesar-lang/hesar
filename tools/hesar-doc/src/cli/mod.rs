@@ -33,5 +33,11 @@ pub enum Commands {
         #[arg(short, long)]
         out: PathBuf,
     },
+    Serve {
+        #[arg(long, default_value = "target/dist")]
+        dir: PathBuf,
+        #[arg(long, default_value_t = 8080)]
+        port: u16,
+    },
 }
 

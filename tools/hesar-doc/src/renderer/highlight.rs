@@ -1,5 +1,6 @@
 use crate::doc_ir::{CallRef, DocItem, TypeRef};
 use crate::renderer::html::{esc, item_href};
+use crate::renderer::syntax::highlight_code;
 use std::collections::HashMap;
 
 pub fn render_signature(
@@ -17,7 +18,7 @@ pub fn render_signature(
         if tr.byte_start < cursor || tr.byte_end > signature.len() || tr.byte_start > tr.byte_end {
             continue;
         }
-        out.push_str(&esc(&signature[cursor..tr.byte_start]));
+        out.push_str(&highlight_code(&signature[cursor..tr.byte_start]));
         let text = esc(&signature[tr.byte_start..tr.byte_end]);
         if items_by_id.contains_key(tr.target_id.as_str()) {
             let href = item_href(&tr.target_id, depth);
@@ -27,7 +28,7 @@ pub fn render_signature(
         }
         cursor = tr.byte_end;
     }
-    out.push_str(&esc(&signature[cursor..]));
+    out.push_str(&highlight_code(&signature[cursor..]));
     out
 }
 
@@ -46,7 +47,7 @@ pub fn render_body(
         if c.byte_start < cursor || c.byte_end > body.len() || c.byte_start > c.byte_end {
             continue;
         }
-        out.push_str(&esc(&body[cursor..c.byte_start]));
+        out.push_str(&highlight_code(&body[cursor..c.byte_start]));
         let text = esc(&body[c.byte_start..c.byte_end]);
         if items_by_id.contains_key(c.target_id.as_str()) {
             let href = item_href(&c.target_id, depth);
@@ -60,6 +61,6 @@ pub fn render_body(
         }
         cursor = c.byte_end;
     }
-    out.push_str(&esc(&body[cursor..]));
+    out.push_str(&highlight_code(&body[cursor..]));
     out
 }

@@ -23,5 +23,11 @@ fn main() {
                 eprintln!("error: {err}");
             }
         }
+        Commands::Serve { dir, port } => {
+            if let Err(err) = renderer::serve::run_serve(&dir, port) {
+                eprintln!("error: {err}");
+                std::process::exit(1);
+            }
+        }
     }
 }
