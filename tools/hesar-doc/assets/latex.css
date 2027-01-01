@@ -1,0 +1,19 @@
+html[data-theme="latex"] {
+  --bg: #fcfbf7;
+  --surface: #f5f3ec;
+  --border: #c9c3b4;
+  --fg: #141414;
+  --muted: #5a564c;
+  --accent: #1d3b72;
+  --type-link: #1d3b72;
+  --call-link: #6b2418;
+  --cite: #8b2615;
+  --font-body: "Latin Modern Roman", "CMU Serif", Georgia, serif;
+  --font-mono: "Latin Modern Mono", "Iosevka", ui-monospace, monospace;
+}
+html[data-theme="latex"] .main { max-width: 84ch; width: 100%; margin: 0 auto; padding: 2.5rem 3rem; font-size: 1.05rem; }
+html[data-theme="latex"] h1, html[data-theme="latex"] h2 { font-weight: 600; border-bottom: 0.5pt solid var(--border); padding-bottom: 0.25rem; }
+html[data-theme="latex"] .sidebar h2 { font-variant: small-caps; text-transform: none; letter-spacing: 0.04em; border-bottom: none; }
+html[data-theme="latex"] .tree-box { border-radius: 0; background: #faf8f2; }
+html[data-theme="latex"] pre.sig, html[data-theme="latex"] pre.code-body { border-radius: 0; border: none; border-top: 0.75pt solid var(--fg); border-bottom: 0.75pt solid var(--fg); background: transparent; padding: 0.75rem 0; }
+html[data-theme="latex"] .btn, html[data-theme="latex"] .badge { border-radius: 0; font-family: var(--font-body); }

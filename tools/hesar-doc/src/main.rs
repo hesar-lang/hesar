@@ -1,6 +1,7 @@
 mod doc_ir;
 mod extractor;
 mod cli;
+mod renderer;
 
 use clap::Parser;
 use cli::*;
@@ -18,12 +19,9 @@ fn main() {
             println!("check stub: ir={}, docs={}", ir.display(), docs.display());
         }
         Commands::Build { ir, docs, out } => {
-            println!(
-                "build stub: ir={}, docs={} -> {}",
-                ir.display(),
-                docs.display(),
-                out.display()
-            );
+            if let Err(err) = renderer::run_build(&ir, &docs, &out) {
+                eprintln!("error: {err}");
+            }
         }
     }
 }
