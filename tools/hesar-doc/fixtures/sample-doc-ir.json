@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.2",
+  "project": {
+    "name": "hesar",
+    "stage": "stage0-rust",
+    "commit": "dev"
+  },
+  "items": [
+    {
+      "id": "hesar::ast::Block",
+      "kind": "struct",
+      "visibility": "public",
+      "module": "hesar::ast",
+      "signature": "pub struct Block { pub stmts: Vec<Stmt> }",
+      "types_referenced": [],
+      "docs_markdown": "Represents a lexical sequence of statements.",
+      "source": {
+        "file": "bootstrap/src/ast/ast.rs",
+        "start_line": 10,
+        "body": "pub struct Block {\n    pub stmts: Vec<Stmt>,\n}"
+      },
+      "calls": []
+    },
+    {
+      "id": "hesar::sema::enter_scope",
+      "kind": "function",
+      "visibility": "priv",
+      "module": "hesar::sema",
+      "signature": "fn enter_scope(&mut self)",
+      "types_referenced": [],
+      "docs_markdown": null,
+      "source": {
+        "file": "bootstrap/src/sema/mod.rs",
+        "start_line": 18,
+        "body": "fn enter_scope(&mut self) {\n    self.depth += 1;\n}"
+      },
+      "calls": []
+    },
+    {
+      "id": "hesar::sema::check_block",
+      "kind": "function",
+      "visibility": "public",
+      "module": "hesar::sema",
+      "signature": "pub fn check_block(&mut self, block: &Block) -> Result<Type, SemaErr>",
+      "types_referenced": [
+        {
+          "name": "Block",
+          "target_id": "hesar::ast::Block",
+          "byte_start": 38,
+          "byte_end": 43
+        }
+      ],
+      "docs_markdown": "Validates all statements within a lexical block.",
+      "source": {
+        "file": "bootstrap/src/sema/mod.rs",
+        "start_line": 42,
+        "body": "pub fn check_block(&mut self, block: &Block) -> Result<Type, SemaErr> {\n    self.enter_scope();\n}"
+      },
+      "calls": [
+        {
+          "target_id": "hesar::sema::enter_scope",
+          "kind": "internal",
+          "byte_start": 76,
+          "byte_end": 94,
+          "citation_index": 1
+        }
+      ]
+    }
+  ]
+}
