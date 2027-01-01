@@ -1,4 +1,5 @@
 mod doc_ir;
+mod extractor;
 mod cli;
 
 use clap::Parser;
@@ -8,7 +9,10 @@ fn main() {
     let cli = Cli::parse();
     match cli.command {
         Commands::Extract { manifest, out } => {
-            println!("extract stub: {} -> {}", manifest.display(), out.display());
+            if let Err(err) = extractor::run_extract(&manifest, &out) {
+                eprintln!("error: {err}");
+                std::process::exit(1);
+            }
         }
         Commands::Check { ir, docs } => {
             println!("check stub: ir={}, docs={}", ir.display(), docs.display());
