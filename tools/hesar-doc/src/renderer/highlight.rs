@@ -1,6 +1,6 @@
 use crate::doc_ir::{CallRef, DocItem, TypeRef};
 use crate::renderer::html::{esc, item_href};
-use crate::renderer::syntax::highlight_code;
+use crate::renderer::syntax::{emit_slice, tokenize_rust};
 use std::collections::HashMap;
 
 pub fn render_signature(
@@ -9,6 +9,8 @@ pub fn render_signature(
     items_by_id: &HashMap<&str, &DocItem>,
     depth: usize,
 ) -> String {
+    let needs_block = signature.contains("fn ") && !signature.contains('{') && !signature.ends_with(';');
+    let spans = tokenize_rust(signature, needs_block);
     let mut refs: Vec<&TypeRef> = types_referenced.iter().collect();
     refs.sort_by_key(|r| r.byte_start);
 
@@ -18,7 +20,7 @@ pub fn render_signature(
         if tr.byte_start < cursor || tr.byte_end > signature.len() || tr.byte_start > tr.byte_end {
             continue;
         }
-        out.push_str(&highlight_code(&signature[cursor..tr.byte_start]));
+        emit_slice(&spans, signature, cursor, tr.byte_start, &mut out);
         let text = esc(&signature[tr.byte_start..tr.byte_end]);
         if items_by_id.contains_key(tr.target_id.as_str()) {
             let href = item_href(&tr.target_id, depth);
@@ -28,7 +30,7 @@ pub fn render_signature(
         }
         cursor = tr.byte_end;
     }
-    out.push_str(&highlight_code(&signature[cursor..]));
+    emit_slice(&spans, signature, cursor, signature.len(), &mut out);
     out
 }
 
@@ -38,6 +40,7 @@ pub fn render_body(
     items_by_id: &HashMap<&str, &DocItem>,
     depth: usize,
 ) -> String {
+    let spans = tokenize_rust(body, false);
     let mut sorted: Vec<&CallRef> = calls.iter().collect();
     sorted.sort_by_key(|c| c.byte_start);
 
@@ -47,7 +50,7 @@ pub fn render_body(
         if c.byte_start < cursor || c.byte_end > body.len() || c.byte_start > c.byte_end {
             continue;
         }
-        out.push_str(&highlight_code(&body[cursor..c.byte_start]));
+        emit_slice(&spans, body, cursor, c.byte_start, &mut out);
         let text = esc(&body[c.byte_start..c.byte_end]);
         if items_by_id.contains_key(c.target_id.as_str()) {
             let href = item_href(&c.target_id, depth);
@@ -61,6 +64,6 @@ pub fn render_body(
         }
         cursor = c.byte_end;
     }
-    out.push_str(&highlight_code(&body[cursor..]));
+    emit_slice(&spans, body, cursor, body.len(), &mut out);
     out
 }

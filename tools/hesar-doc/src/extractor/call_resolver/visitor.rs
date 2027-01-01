@@ -33,11 +33,19 @@ impl<'a> CallVisitor<'a> {
             },
             first => {
                 if let Some(imp) = self.uses.get(first) {
-                    cands.push(if segs.len() == 1 { imp.clone() } else { format!("{imp}::{}", segs[1..].join("::")) });
+                    let full = if segs.len() == 1 {
+                        imp.clone()
+                    } else {
+                        format!("{imp}::{}", segs[1..].join("::"))
+                    };
+                    cands.push(format!("{}::{full}", self.pkg_name));
+                    cands.push(full);
                 }
                 cands.push(format!("{}::{}", self.module_path, segs.join("::")));
                 for gp in self.glob_prefixes {
-                    cands.push(format!("{gp}::{}", segs.join("::")));
+                    let joined = segs.join("::");
+                    cands.push(format!("{}::{gp}::{joined}", self.pkg_name));
+                    cands.push(format!("{gp}::{joined}"));
                 }
             }
         }
