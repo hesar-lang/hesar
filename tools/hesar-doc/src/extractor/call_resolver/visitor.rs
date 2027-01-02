@@ -31,6 +31,18 @@ impl<'a> CallVisitor<'a> {
             "Self" => if let Some(ty) = self.owner_type {
                 cands.push(format!("{}::{ty}::{}", self.module_path, segs[1..].join("::")));
             },
+            "super" => {
+                let mut base: Vec<&str> = self.module_path.split("::").collect();
+                let mut idx = 0;
+                while idx < segs.len() && segs[idx] == "super" {
+                    if base.len() > 1 {
+                        base.pop();
+                    }
+                    idx += 1;
+                }
+                base.extend(segs[idx..].iter().map(String::as_str));
+                cands.push(base.join("::"));
+            },
             first => {
                 if let Some(imp) = self.uses.get(first) {
                     let full = if segs.len() == 1 {

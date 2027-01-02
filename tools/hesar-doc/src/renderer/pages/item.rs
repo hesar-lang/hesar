@@ -14,11 +14,17 @@ pub(super) fn render_item_page(
     let sig_html = render_signature(&item.signature, &item.types_referenced, &index.items_by_id, 1);
     let body_html = render_body(&item.source.body, &item.calls, &index.items_by_id, 1);
 
+    let display_name = item
+        .id
+        .strip_prefix(&item.module)
+        .and_then(|s| s.strip_prefix("::"))
+        .unwrap_or(&item.id);
+
     let mut out = format!(
         "<h1><code>{}</code> <span class=\"badge\">{vis}</span></h1>\
          <p class=\"muted\">Module: <a href=\"{}\">{}</a> | Source: <code>{}:{}</code></p>\
          <pre class=\"sig\"><code>{sig_html}</code></pre>",
-        esc(&item.id),
+        esc(display_name),
         module_href(&item.module, 1),
         esc(&item.module),
         esc(&item.source.file),

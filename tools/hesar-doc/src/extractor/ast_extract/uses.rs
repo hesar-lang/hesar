@@ -24,7 +24,14 @@ fn walk_use_tree(
             if prefix.is_empty() && seg == "crate" {
                 prefix.push(pkg.to_string());
             } else if prefix.is_empty() && seg == "self" {
-                prefix.push(mod_path.to_string());
+                prefix.extend(mod_path.split("::").map(str::to_string));
+            } else if seg == "super" {
+                if prefix.is_empty() {
+                    prefix.extend(mod_path.split("::").map(str::to_string));
+                }
+                if prefix.len() > 1 {
+                    prefix.pop();
+                }
             } else {
                 prefix.push(seg);
             }
